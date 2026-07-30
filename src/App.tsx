@@ -11,6 +11,8 @@ import { UsersAdminPage } from './pages/admin/UsersAdminPage'
 import { PagesAdminPage } from './pages/admin/PagesAdminPage'
 import { RolesAdminPage } from './pages/admin/RolesAdminPage'
 import { PermissionsAdminPage } from './pages/admin/PermissionsAdminPage'
+import { VehicleCategories } from './pages/admin/VehicleCategories'
+import { VehicleModels } from './pages/admin/VehicleModels'
 import { TestPageA, TestPageB } from './pages/TestPages'
 
 export default function App() {
@@ -33,6 +35,8 @@ export default function App() {
                   <Route path="/admin/pages" element={<PagesAdminPage />} />
                   <Route path="/admin/roles" element={<RolesAdminPage />} />
                   <Route path="/admin/permissions" element={<PermissionsAdminPage />} />
+                  <Route path="/catalog/vehicle-categories" element={<VehicleCategories />} />
+                  <Route path="/catalog/vehicle-models" element={<VehicleModels />} />
                 </Route>
               </Route>
             </Route>

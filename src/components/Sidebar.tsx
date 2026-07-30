@@ -22,26 +22,39 @@ function iconForPath(path: string): string {
   if (path.startsWith('/admin/pages')) return 'pages'
   if (path.startsWith('/admin/roles')) return 'roles'
   if (path.startsWith('/admin/permissions')) return 'lock'
+  if (path.startsWith('/catalog/vehicle-categories')) return 'list'
+  if (path.startsWith('/catalog/vehicle-models')) return 'car'
+  if (path.startsWith('/catalog')) return 'list'
   if (path === '/test/page-a') return 'test'
   if (path === '/test/page-b') return 'flask'
   if (path.startsWith('/test')) return 'test'
   return 'dot'
 }
 
-function buildMenu(pages: PageDto[], adminLabel: string, testLabel: string): MenuItem[] {
+function buildMenu(
+  pages: PageDto[],
+  adminLabel: string,
+  catalogLabel: string,
+  testLabel: string,
+): MenuItem[] {
   const sorted = [...pages].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
   const admin: PageDto[] = []
+  const catalog: PageDto[] = []
   const test: PageDto[] = []
   const items: MenuItem[] = []
 
   for (const page of sorted) {
     if (page.path.startsWith('/admin')) admin.push(page)
+    else if (page.path.startsWith('/catalog')) catalog.push(page)
     else if (page.path.startsWith('/test')) test.push(page)
     else items.push({ type: 'link', page, icon: iconForPath(page.path) })
   }
 
   if (admin.length > 0) {
     items.push({ type: 'group', key: 'admin', label: adminLabel, icon: 'settings', children: admin })
+  }
+  if (catalog.length > 0) {
+    items.push({ type: 'group', key: 'catalog', label: catalogLabel, icon: 'list', children: catalog })
   }
   if (test.length > 0) {
     items.push({ type: 'group', key: 'test', label: testLabel, icon: 'test', children: test })
@@ -130,6 +143,23 @@ function MenuIcon({ name }: { name: string }) {
           <path d="M8.5 14h7" />
         </svg>
       )
+    case 'list':
+      return (
+        <svg {...common}>
+          <path d="M8 6h13M8 12h13M8 18h13" />
+          <path d="M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
+      )
+    case 'car':
+      return (
+        <svg {...common}>
+          <path d="M5 16 7 10h10l2 6" />
+          <path d="M7 16h10" />
+          <circle cx="8.5" cy="16.5" r="1.5" />
+          <circle cx="15.5" cy="16.5" r="1.5" />
+          <path d="M5 16H3v-2l2-4h2" />
+        </svg>
+      )
     case 'chevron':
       return (
         <svg {...common} width={16} height={16}>
@@ -149,7 +179,7 @@ export function Sidebar({ pages, collapsed, onToggle }: SidebarProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const menu = useMemo(
-    () => buildMenu(pages, t('nav.admin'), t('nav.testPages')),
+    () => buildMenu(pages, t('nav.admin'), t('nav.catalog'), t('nav.testPages')),
     [pages, t],
   )
 

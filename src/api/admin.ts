@@ -112,3 +112,113 @@ export const adminApi = {
   getUserPages: (token: string, userId: string) =>
     api<PageDto[]>(token, `/api/permissions/users/${userId}/pages`),
 }
+
+export interface VehicleCategoryDto {
+  id: number
+  name: string
+  description: string
+  isActive: boolean
+}
+
+export const vehicleApi = {
+  getVehicleCategories: (token: string) =>
+    api<VehicleCategoryDto[]>(token, '/api/VehicleCategories'),
+  createVehicleCategory: (token: string, body: { name: string; description: string; isActive: boolean }) =>
+    api<VehicleCategoryDto>(token, '/api/VehicleCategories', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateVehicleCategory: (token: string, id: number, body: { name: string; description: string; isActive: boolean }) =>
+    api<VehicleCategoryDto>(token, `/api/VehicleCategories/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  deleteVehicleCategory: (token: string, id: number) =>
+    api<{ message: string }>(token, `/api/VehicleCategories/${id}`, { method: 'DELETE' }),
+}
+
+export interface VehicleModelDto {
+  id: string
+  code: string
+  brand: string
+  modelName: string
+  variantName?: string | null
+  manufactureYear: number
+  categoryId: number
+  categoryName: string
+  seatCount: number
+  doorCount?: number | null
+  transmissionType: string
+  fuelType: string
+  engineCapacity?: number | null
+  drivetrain?: string | null
+  luggageCapacity?: number | null
+  fuelConsumption?: number | null
+  baseDailyPrice: number
+  weekendDailyPrice?: number | null
+  holidayDailyPrice?: number | null
+  depositAmount: number
+  includedKmPerDay?: number | null
+  extraKmPrice?: number | null
+  lateHourPrice?: number | null
+  thumbnailUrl?: string | null
+  description?: string | null
+  isPublished: boolean
+  isActive: boolean
+  sortOrder: number
+}
+
+export type VehicleModelRequest = {
+  code: string
+  brand: string
+  modelName: string
+  variantName?: string | null
+  manufactureYear: number
+  categoryId: number
+  seatCount: number
+  doorCount?: number | null
+  transmissionType: string
+  fuelType: string
+  engineCapacity?: number | null
+  drivetrain?: string | null
+  luggageCapacity?: number | null
+  fuelConsumption?: number | null
+  baseDailyPrice: number
+  weekendDailyPrice?: number | null
+  holidayDailyPrice?: number | null
+  depositAmount: number
+  includedKmPerDay?: number | null
+  extraKmPrice?: number | null
+  lateHourPrice?: number | null
+  thumbnailUrl?: string | null
+  description?: string | null
+  isPublished: boolean
+  isActive: boolean
+  sortOrder: number
+}
+
+export interface VehicleModelLookupsDto {
+  categories: VehicleCategoryDto[]
+  transmissionTypes: string[]
+  fuelTypes: string[]
+  drivetrains: string[]
+}
+
+export const vehicleModelApi = {
+  getLookups: (token: string) =>
+    api<VehicleModelLookupsDto>(token, '/api/VehicleModels/lookups'),
+  getAll: (token: string) =>
+    api<VehicleModelDto[]>(token, '/api/VehicleModels'),
+  create: (token: string, body: VehicleModelRequest) =>
+    api<VehicleModelDto>(token, '/api/VehicleModels', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  update: (token: string, id: string, body: VehicleModelRequest) =>
+    api<VehicleModelDto>(token, `/api/VehicleModels/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  delete: (token: string, id: string) =>
+    api<{ message: string }>(token, `/api/VehicleModels/${id}`, { method: 'DELETE' }),
+}
