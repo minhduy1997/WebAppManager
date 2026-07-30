@@ -1,0 +1,151 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root,
+[data-theme='light'] {
+  --bg: #f8fafc;
+  --bg-login: #f5f7fb;
+  --surface: #ffffff;
+  --surface-hover: #f8fafc;
+  --surface-muted: #f3f4f6;
+  --text: #111827;
+  --text-secondary: #374151;
+  --muted: #6b7280;
+  --muted-soft: #9ca3af;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --border-slate: #e2e8f0;
+  --border-btn: #cbd5e1;
+  --primary: #4f6bed;
+  --primary-hover: #3f59d9;
+  --primary-strong: #2563eb;
+  --primary-strong-hover: #1d4ed8;
+  --primary-ring: rgba(79, 107, 237, 0.15);
+  --success-bg: #ecfdf5;
+  --success-text: #047857;
+  --success-border: #a7f3d0;
+  --error-bg: #fef2f2;
+  --error-text: #b91c1c;
+  --error-border: #fecaca;
+  --badge-bg: #e2e8f0;
+  --badge-text: #334155;
+  --badge-ok-bg: #dcfce7;
+  --badge-ok-text: #166534;
+  --badge-off-bg: #fee2e2;
+  --badge-off-text: #991b1b;
+  --table-head: #f8fafc;
+  --table-head-text: #334155;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.2);
+  --overlay: rgba(15, 23, 42, 0.45);
+  --spinner-track: #e5e7eb;
+  --menu-hover: rgba(0, 0, 0, 0.04);
+  --home-body: #4b5563;
+  --admin-title: #0f172a;
+  --admin-subtitle: #64748b;
+  --input-bg: #ffffff;
+  --sidebar-bg: #0b1f3a;
+  --sidebar-text: #e8eef7;
+  --sidebar-muted: #9db0c9;
+  --sidebar-active: #f0c75e;
+  --sidebar-child: #d5e0ef;
+  --sidebar-active-text: #111827;
+}
+
+[data-theme='dark'] {
+  --bg: #0b1220;
+  --bg-login: #0b1220;
+  --surface: #1e293b;
+  --surface-hover: #243247;
+  --surface-muted: #334155;
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --muted: #94a3b8;
+  --muted-soft: #64748b;
+  --border: #334155;
+  --border-strong: #475569;
+  --border-slate: #334155;
+  --border-btn: #475569;
+  --primary: #6b84f5;
+  --primary-hover: #7c93f7;
+  --primary-strong: #3b82f6;
+  --primary-strong-hover: #60a5fa;
+  --primary-ring: rgba(107, 132, 245, 0.25);
+  --success-bg: #064e3b;
+  --success-text: #6ee7b7;
+  --success-border: #065f46;
+  --error-bg: #450a0a;
+  --error-text: #fca5a5;
+  --error-border: #7f1d1d;
+  --badge-bg: #334155;
+  --badge-text: #cbd5e1;
+  --badge-ok-bg: #14532d;
+  --badge-ok-text: #86efac;
+  --badge-off-bg: #7f1d1d;
+  --badge-off-text: #fca5a5;
+  --table-head: #243247;
+  --table-head-text: #cbd5e1;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --spinner-track: #334155;
+  --menu-hover: rgba(255, 255, 255, 0.06);
+  --home-body: #94a3b8;
+  --admin-title: #f1f5f9;
+  --admin-subtitle: #94a3b8;
+  --input-bg: #0f172a;
+  --sidebar-bg: #020617;
+  --sidebar-text: #e2e8f0;
+  --sidebar-muted: #94a3b8;
+  --sidebar-active: #f0c75e;
+  --sidebar-child: #cbd5e1;
+  --sidebar-active-text: #111827;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.loading-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--spinner-track);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,114 @@
+const API_BASE_URL = 'http://localhost:5259'
+
+function authHeaders(token: string): HeadersInit {
+  return {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  }
+}
+
+async function readError(res: Response, fallback: string) {
+  const err = await res.json().catch(() => null)
+  if (Array.isArray(err)) {
+    return err.map((e: { description?: string }) => e.description).filter(Boolean).join(', ') || fallback
+  }
+  return err?.message ?? fallback
+}
+
+async function api<T>(token: string, path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      ...authHeaders(token),
+      ...(init?.headers ?? {}),
+    },
+  })
+  if (!res.ok) throw new Error(await readError(res, `Request failed: ${path}`))
+  if (res.status === 204) return undefined as T
+  return res.json()
+}
+
+export interface UserDto {
+  id: string
+  email: string
+  fullName?: string | null
+  avatarUrl?: string | null
+  isActive: boolean
+  roles: string[]
+}
+
+export interface PageDto {
+  id: number
+  name: string
+  path: string
+  description?: string | null
+  sortOrder: number
+  isActive: boolean
+}
+
+export interface RoleDto {
+  id: string
+  name: string
+  userCount: number
+}
+
+export interface RolePagePermissionDto {
+  roleId: string
+  roleName: string
+  pageIds: number[]
+}
+
+export const adminApi = {
+  // Users
+  getUsers: (token: string) => api<UserDto[]>(token, '/api/users'),
+  createUser: (token: string, body: { email: string; password: string; fullName?: string; roles: string[] }) =>
+    api<UserDto>(token, '/api/users', { method: 'POST', body: JSON.stringify(body) }),
+  updateUser: (token: string, id: string, body: { email: string; fullName?: string; isActive: boolean; roles: string[] }) =>
+    api<UserDto>(token, `/api/users/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  resetPassword: (token: string, id: string, newPassword: string) =>
+    api<{ message: string }>(token, `/api/users/${id}/reset-password`, {
+      method: 'POST',
+      body: JSON.stringify({ newPassword }),
+    }),
+  setActive: (token: string, id: string, isActive: boolean) =>
+    api<{ message: string; isActive: boolean }>(token, `/api/users/${id}/set-active`, {
+      method: 'POST',
+      body: JSON.stringify({ isActive }),
+    }),
+  deleteUser: (token: string, id: string) =>
+    api<{ message: string }>(token, `/api/users/${id}`, { method: 'DELETE' }),
+
+  // Pages
+  getMyPages: (token: string) => api<PageDto[]>(token, '/api/pages/mine'),
+  getPages: (token: string) => api<PageDto[]>(token, '/api/pages'),
+  createPage: (token: string, body: Omit<PageDto, 'id'>) =>
+    api<PageDto>(token, '/api/pages', { method: 'POST', body: JSON.stringify(body) }),
+  updatePage: (token: string, id: number, body: Omit<PageDto, 'id'>) =>
+    api<PageDto>(token, `/api/pages/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deletePage: (token: string, id: number) =>
+    api<{ message: string }>(token, `/api/pages/${id}`, { method: 'DELETE' }),
+
+  // Roles
+  getRoles: (token: string) => api<RoleDto[]>(token, '/api/roles'),
+  createRole: (token: string, name: string) =>
+    api<RoleDto>(token, '/api/roles', { method: 'POST', body: JSON.stringify({ name }) }),
+  updateRole: (token: string, id: string, name: string) =>
+    api<RoleDto>(token, `/api/roles/${id}`, { method: 'PUT', body: JSON.stringify({ name }) }),
+  deleteRole: (token: string, id: string) =>
+    api<{ message: string }>(token, `/api/roles/${id}`, { method: 'DELETE' }),
+  setUserRoles: (token: string, userId: string, roles: string[]) =>
+    api<{ id: string; email: string; roles: string[] }>(token, `/api/roles/users/${userId}/roles`, {
+      method: 'PUT',
+      body: JSON.stringify({ roles }),
+    }),
+
+  // Permissions
+  getRolePages: (token: string) => api<RolePagePermissionDto[]>(token, '/api/permissions/role-pages'),
+  setRolePages: (token: string, roleId: string, pageIds: number[]) =>
+    api<{ message: string }>(token, '/api/permissions/role-pages', {
+      method: 'PUT',
+      body: JSON.stringify({ roleId, pageIds }),
+    }),
+  getUserPages: (token: string, userId: string) =>
+    api<PageDto[]>(token, `/api/permissions/users/${userId}/pages`),
+}

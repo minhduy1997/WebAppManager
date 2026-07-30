@@ -1,0 +1,203 @@
+.profile-page {
+  display: grid;
+  place-items: start center;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: var(--shadow-card);
+  padding: 28px 24px 24px;
+}
+
+.profile-avatar-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.profile-avatar,
+.profile-avatar-img {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+}
+
+.profile-avatar {
+  background: linear-gradient(135deg, var(--primary), #2f9e44);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.profile-avatar-img {
+  object-fit: cover;
+  background: var(--border);
+}
+
+.avatar-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 2px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.avatar-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.avatar-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.profile-rows {
+  border-top: 1px solid var(--border);
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.profile-row .label {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.profile-row .value {
+  color: var(--text);
+  text-align: right;
+  word-break: break-all;
+}
+
+.profile-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.profile-actions.three {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 420px) {
+  .profile-actions.three {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.action-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: var(--surface-hover);
+}
+
+.profile-success {
+  margin-top: 12px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.profile-error {
+  margin-top: 12px;
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.password-form {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.password-form h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.password-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.password-form input {
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 0 10px;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--input-bg);
+}
+
+.password-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.password-form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.password-form-actions button {
+  flex: 1;
+  height: 38px;
+  border: none;
+  border-radius: 4px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.password-form-actions button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.password-form-actions .cancel-btn {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+}

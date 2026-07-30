@@ -1,0 +1,9 @@
+.home-page h2 {
+  margin: 0 0 8px;
+  color: var(--text);
+}
+
+.home-page p {
+  margin: 0 0 8px;
+  color: var(--home-body);
+}

@@ -1,0 +1,12 @@
+/** Map page path → i18n key under `nav.*` */
+export function navLabelKey(path: string): string {
+  if (path === '/') return 'nav.home'
+  if (path === '/profile') return 'nav.profile'
+  if (path === '/admin/users') return 'nav.users'
+  if (path === '/admin/pages') return 'nav.pages'
+  if (path === '/admin/roles') return 'nav.roles'
+  if (path === '/admin/permissions') return 'nav.permissions'
+  if (path === '/test/page-a') return 'nav.pageA'
+  if (path === '/test/page-b') return 'nav.pageB'
+  return ''
+}
