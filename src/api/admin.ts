@@ -328,3 +328,85 @@ export const fleetVehicleApi = {
       method: 'DELETE',
     }),
 }
+
+export interface CustomerDocumentDto {
+  id: string
+  customerId: string
+  customerCode: string
+  customerName: string
+  documentType: string
+  documentNumber?: string | null
+  frontImageUrl?: string | null
+  backImageUrl?: string | null
+  issuedDate?: string | null
+  expiredAt?: string | null
+  verificationStatus: string
+  rejectionReason?: string | null
+  createdAt: string
+  updatedAt?: string | null
+}
+
+export interface CustomerProfileDto {
+  id: string
+  userId: string
+  customerCode: string
+  fullName: string
+  dateOfBirth?: string | null
+  gender?: string | null
+  phoneNumber: string
+  email: string
+  addressLine?: string | null
+  ward?: string | null
+  province?: string | null
+  verificationStatus: string
+  verifiedAt?: string | null
+  isBlacklisted: boolean
+  blacklistReason?: string | null
+  note?: string | null
+  documents: CustomerDocumentDto[]
+}
+
+export const customerManagerApi = {
+  getCustomers: (token: string, params?: { verificationStatus?: string; search?: string }) => {
+    const q = new URLSearchParams()
+    if (params?.verificationStatus) q.set('verificationStatus', params.verificationStatus)
+    if (params?.search) q.set('search', params.search)
+    const qs = q.toString()
+    return api<CustomerProfileDto[]>(
+      token,
+      `/api/CustomerProfiles${qs ? `?${qs}` : ''}`,
+    )
+  },
+  getCustomer: (token: string, id: string) =>
+    api<CustomerProfileDto>(token, `/api/CustomerProfiles/${id}`),
+  setBlacklist: (
+    token: string,
+    id: string,
+    body: { isBlacklisted: boolean; blacklistReason?: string | null },
+  ) =>
+    api<CustomerProfileDto>(token, `/api/CustomerProfiles/${id}/blacklist`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  getPendingDocuments: (token: string) =>
+    api<CustomerDocumentDto[]>(token, '/api/CustomerDocuments/pending'),
+  getDocuments: (token: string, params?: { status?: string; customerId?: string }) => {
+    const q = new URLSearchParams()
+    if (params?.status) q.set('status', params.status)
+    if (params?.customerId) q.set('customerId', params.customerId)
+    const qs = q.toString()
+    return api<CustomerDocumentDto[]>(
+      token,
+      `/api/CustomerDocuments${qs ? `?${qs}` : ''}`,
+    )
+  },
+  reviewDocument: (
+    token: string,
+    id: string,
+    body: { status: 'VERIFIED' | 'REJECTED'; rejectionReason?: string },
+  ) =>
+    api<CustomerDocumentDto>(token, `/api/CustomerDocuments/${id}/review`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+}

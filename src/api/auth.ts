@@ -13,6 +13,9 @@ export interface AuthResponse {
   avatarUrl?: string | null
   roles: string[]
   allowedPages?: string[]
+  customerProfileId?: string | null
+  customerCode?: string | null
+  verificationStatus?: string | null
 }
 
 export interface MeResponse {
@@ -22,6 +25,17 @@ export interface MeResponse {
   avatarUrl?: string | null
   roles: string[]
   allowedPages?: string[]
+  customerProfileId?: string | null
+  customerCode?: string | null
+  verificationStatus?: string | null
+}
+
+export interface RegisterCustomerRequest {
+  fullName: string
+  email: string
+  phoneNumber: string
+  password: string
+  confirmPassword: string
 }
 
 export interface ChangePasswordRequest {
@@ -69,6 +83,21 @@ export async function loginApi(data: LoginRequest): Promise<AuthResponse> {
 
   if (!res.ok) {
     throw new Error(await readErrorMessage(res, 'Invalid email or password'))
+  }
+
+  return res.json()
+}
+
+/** Customer web self-registration → role Customer + CustomerProfile */
+export async function registerCustomerApi(data: RegisterCustomerRequest): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/auth/register-customer`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, 'Register failed'))
   }
 
   return res.json()

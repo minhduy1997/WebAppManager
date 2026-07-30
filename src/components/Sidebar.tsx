@@ -25,6 +25,9 @@ function iconForPath(path: string): string {
   if (path.startsWith('/catalog/vehicle-categories')) return 'list'
   if (path.startsWith('/catalog/vehicle-models')) return 'car'
   if (path.startsWith('/catalog/vehicles')) return 'car'
+  if (path.startsWith('/ops/customers')) return 'users'
+  if (path.startsWith('/ops/customer-documents')) return 'pages'
+  if (path.startsWith('/ops')) return 'users'
   if (path.startsWith('/catalog')) return 'list'
   if (path === '/test/page-a') return 'test'
   if (path === '/test/page-b') return 'flask'
@@ -36,17 +39,20 @@ function buildMenu(
   pages: PageDto[],
   adminLabel: string,
   catalogLabel: string,
+  opsLabel: string,
   testLabel: string,
 ): MenuItem[] {
   const sorted = [...pages].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
   const admin: PageDto[] = []
   const catalog: PageDto[] = []
+  const ops: PageDto[] = []
   const test: PageDto[] = []
   const items: MenuItem[] = []
 
   for (const page of sorted) {
     if (page.path.startsWith('/admin')) admin.push(page)
     else if (page.path.startsWith('/catalog')) catalog.push(page)
+    else if (page.path.startsWith('/ops')) ops.push(page)
     else if (page.path.startsWith('/test')) test.push(page)
     else items.push({ type: 'link', page, icon: iconForPath(page.path) })
   }
@@ -56,6 +62,9 @@ function buildMenu(
   }
   if (catalog.length > 0) {
     items.push({ type: 'group', key: 'catalog', label: catalogLabel, icon: 'list', children: catalog })
+  }
+  if (ops.length > 0) {
+    items.push({ type: 'group', key: 'ops', label: opsLabel, icon: 'users', children: ops })
   }
   if (test.length > 0) {
     items.push({ type: 'group', key: 'test', label: testLabel, icon: 'test', children: test })
@@ -180,7 +189,14 @@ export function Sidebar({ pages, collapsed, onToggle }: SidebarProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const menu = useMemo(
-    () => buildMenu(pages, t('nav.admin'), t('nav.catalog'), t('nav.testPages')),
+    () =>
+      buildMenu(
+        pages,
+        t('nav.admin'),
+        t('nav.catalog'),
+        t('nav.ops'),
+        t('nav.testPages'),
+      ),
     [pages, t],
   )
 

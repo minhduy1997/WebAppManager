@@ -46,6 +46,9 @@
     "vehicleCategories": "Loại xe",
     "vehicleModels": "Mẫu xe",
     "vehicles": "Quản lý xe",
+    "ops": "Vận hành",
+    "customers": "Khách hàng",
+    "customerDocuments": "Duyệt giấy tờ",
     "pageA": "Test Page A",
     "pageB": "Test Page B",
     "admin": "Admin",
@@ -265,5 +268,53 @@
     "pageADesc": "Page test để kiểm tra quản lý page + phân quyền.",
     "pageBTitle": "Test Page B",
     "pageBDesc": "Page test thứ hai để kiểm tra sidebar và permission theo role."
+  },
+  "customers": {
+    "title": "Khách hàng",
+    "subtitle": "Danh sách hồ sơ khách hàng thuê xe",
+    "empty": "Chưa có khách hàng",
+    "view": "Xem",
+    "code": "Mã KH",
+    "phone": "Số điện thoại",
+    "documents": "Giấy tờ",
+    "searchPlaceholder": "Tìm tên, email, SĐT, mã...",
+    "allStatuses": "— Tất cả trạng thái —",
+    "blacklist": "Blacklist",
+    "unblacklist": "Bỏ blacklist",
+    "blacklistReasonPrompt": "Lý do blacklist:",
+    "blacklisted": "Đã đưa vào blacklist",
+    "unblacklisted": "Đã bỏ blacklist",
+    "blacklistedBadge": "Blacklist",
+    "verification": {
+      "NOT_SUBMITTED": "Chưa nộp",
+      "PENDING": "Chờ duyệt",
+      "VERIFIED": "Đã duyệt",
+      "REJECTED": "Từ chối",
+      "EXPIRED": "Hết hạn"
+    }
+  },
+  "customerDocuments": {
+    "title": "Duyệt giấy tờ",
+    "subtitle": "Duyệt CCCD / GPLX đang chờ kiểm tra",
+    "empty": "Không có giấy tờ chờ duyệt",
+    "documentType": "Loại giấy tờ",
+    "documentNumber": "Số giấy tờ",
+    "review": "Duyệt",
+    "reviewTitle": "Duyệt giấy tờ",
+    "front": "Mặt trước",
+    "back": "Mặt sau",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "approved": "Đã duyệt giấy tờ",
+    "rejected": "Đã từ chối giấy tờ",
+    "rejectReason": "Lý do từ chối",
+    "rejectReasonPlaceholder": "Nhập lý do nếu từ chối",
+    "rejectReasonRequired": "Vui lòng nhập lý do từ chối",
+    "types": {
+      "IDENTITY_CARD": "CCCD",
+      "DRIVER_LICENSE": "GPLX",
+      "PASSPORT": "Hộ chiếu",
+      "OTHER": "Khác"
+    }
   }
 }

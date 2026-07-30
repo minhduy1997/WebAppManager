@@ -46,6 +46,9 @@
     "vehicleCategories": "Vehicle Categories",
     "vehicleModels": "Vehicle Models",
     "vehicles": "Vehicles",
+    "ops": "Operations",
+    "customers": "Customers",
+    "customerDocuments": "Document review",
     "pageA": "Test Page A",
     "pageB": "Test Page B",
     "admin": "Admin",
@@ -265,5 +268,53 @@
     "pageADesc": "Test page to verify page management and permissions.",
     "pageBTitle": "Test Page B",
     "pageBDesc": "Second test page to verify sidebar and role-based permissions."
+  },
+  "customers": {
+    "title": "Customers",
+    "subtitle": "Customer profiles for vehicle rental",
+    "empty": "No customers yet",
+    "view": "View",
+    "code": "Code",
+    "phone": "Phone",
+    "documents": "Documents",
+    "searchPlaceholder": "Search name, email, phone, code...",
+    "allStatuses": "— All statuses —",
+    "blacklist": "Blacklist",
+    "unblacklist": "Remove blacklist",
+    "blacklistReasonPrompt": "Blacklist reason:",
+    "blacklisted": "Customer blacklisted",
+    "unblacklisted": "Blacklist removed",
+    "blacklistedBadge": "Blacklisted",
+    "verification": {
+      "NOT_SUBMITTED": "Not submitted",
+      "PENDING": "Pending",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired"
+    }
+  },
+  "customerDocuments": {
+    "title": "Document review",
+    "subtitle": "Review pending ID / driver license documents",
+    "empty": "No pending documents",
+    "documentType": "Document type",
+    "documentNumber": "Document number",
+    "review": "Review",
+    "reviewTitle": "Review document",
+    "front": "Front",
+    "back": "Back",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Document approved",
+    "rejected": "Document rejected",
+    "rejectReason": "Rejection reason",
+    "rejectReasonPlaceholder": "Enter reason if rejecting",
+    "rejectReasonRequired": "Please enter a rejection reason",
+    "types": {
+      "IDENTITY_CARD": "ID card",
+      "DRIVER_LICENSE": "Driver license",
+      "PASSPORT": "Passport",
+      "OTHER": "Other"
+    }
   }
 }
