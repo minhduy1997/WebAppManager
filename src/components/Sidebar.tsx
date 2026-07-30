@@ -24,6 +24,7 @@ function iconForPath(path: string): string {
   if (path.startsWith('/admin/permissions')) return 'lock'
   if (path.startsWith('/catalog/vehicle-categories')) return 'list'
   if (path.startsWith('/catalog/vehicle-models')) return 'car'
+  if (path.startsWith('/catalog/vehicles')) return 'car'
   if (path.startsWith('/catalog')) return 'list'
   if (path === '/test/page-a') return 'test'
   if (path === '/test/page-b') return 'flask'

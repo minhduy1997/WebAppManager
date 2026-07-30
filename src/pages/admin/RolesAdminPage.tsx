@@ -192,7 +192,7 @@ export function RolesAdminPage() {
                         type="button"
                         className="admin-btn danger"
                         onClick={() => void onDeleteRole(r)}
-                        disabled={r.name === 'Admin' || r.name === 'User'}
+                        disabled={r.name === 'Admin' || r.name === 'Staff' || r.name === 'Customer'}
                       >
                         {t('common.delete')}
                       </button>

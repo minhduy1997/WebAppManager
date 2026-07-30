@@ -296,3 +296,248 @@
   margin: 0;
   color: var(--admin-subtitle);
 }
+
+.muted {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--admin-subtitle);
+}
+
+.field-hint {
+  display: block;
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--admin-subtitle);
+}
+
+.field-hint.full-span {
+  grid-column: 1 / -1;
+}
+
+.vehicle-thumb {
+  width: 56px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border-slate);
+  display: block;
+}
+
+.vehicle-thumb-btn {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.vehicle-thumb-btn:hover .vehicle-thumb {
+  outline: 2px solid color-mix(in srgb, #3b82f6 70%, transparent);
+  outline-offset: 1px;
+}
+
+.vehicle-thumb-count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.vehicle-thumb.placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--admin-subtitle);
+  font-size: 12px;
+}
+
+.gallery-backdrop {
+  z-index: 60;
+}
+
+.gallery-modal {
+  width: min(920px, 96vw);
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gallery-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gallery-header strong {
+  display: block;
+  color: var(--text);
+}
+
+.gallery-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  background: color-mix(in srgb, var(--surface) 70%, #000);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.gallery-main {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  display: block;
+}
+
+.gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gallery-nav.prev {
+  left: 10px;
+}
+
+.gallery-nav.next {
+  right: 10px;
+}
+
+.gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.gallery-thumb {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background: transparent;
+}
+
+.gallery-thumb.active {
+  border-color: #3b82f6;
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vehicle-images-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-slate);
+}
+
+.vehicle-images-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.vehicle-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px dashed var(--border-slate);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--surface);
+  width: fit-content;
+}
+
+.vehicle-upload-btn input {
+  display: none;
+}
+
+.vehicle-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.vehicle-image-card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-slate);
+  background: var(--surface);
+}
+
+.vehicle-image-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vehicle-image-card.pending {
+  outline: 2px dashed color-mix(in srgb, var(--border-slate) 80%, #3b82f6);
+}
+
+.image-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+}
+
+.image-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+  font-size: 16px;
+}

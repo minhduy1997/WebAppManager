@@ -10,7 +10,7 @@ const emptyForm = {
   fullName: '',
   password: '',
   isActive: true,
-  roles: ['User'] as string[],
+  roles: ['Staff'] as string[],
 }
 
 export function UsersAdminPage() {

@@ -222,3 +222,109 @@ export const vehicleModelApi = {
   delete: (token: string, id: string) =>
     api<{ message: string }>(token, `/api/VehicleModels/${id}`, { method: 'DELETE' }),
 }
+
+export interface VehicleDto {
+  id: string
+  vehicleModelId: string
+  vehicleModelCode: string
+  vehicleModelName: string
+  code: string
+  licensePlate: string
+  vinNumber?: string | null
+  engineNumber?: string | null
+  color?: string | null
+  manufactureYear?: number | null
+  registrationDate?: string | null
+  currentOdometer: number
+  fuelLevel?: number | null
+  locationId?: string | null
+  status: string
+  registrationExpiredAt?: string | null
+  insuranceExpiredAt?: string | null
+  maintenanceDueAt?: string | null
+  maintenanceDueOdometer?: number | null
+  purchaseDate?: string | null
+  purchasePrice?: number | null
+  rentalDailyPriceOverride?: number | null
+  note?: string | null
+  isActive: boolean
+  images: VehicleImageDto[]
+}
+
+export interface VehicleImageDto {
+  id: string
+  url: string
+  originalFileName?: string | null
+  sortOrder: number
+  isPrimary: boolean
+}
+
+export type VehicleRequest = {
+  vehicleModelId: string
+  licensePlate: string
+  vinNumber?: string | null
+  engineNumber?: string | null
+  color?: string | null
+  manufactureYear?: number | null
+  registrationDate?: string | null
+  currentOdometer: number
+  fuelLevel?: number | null
+  locationId?: string | null
+  status: string
+  registrationExpiredAt?: string | null
+  insuranceExpiredAt?: string | null
+  maintenanceDueAt?: string | null
+  maintenanceDueOdometer?: number | null
+  purchaseDate?: string | null
+  purchasePrice?: number | null
+  rentalDailyPriceOverride?: number | null
+  note?: string | null
+  isActive: boolean
+}
+
+export interface VehicleModelLookupItemDto {
+  id: string
+  code: string
+  brand: string
+  modelName: string
+  displayName: string
+}
+
+export interface VehicleLookupsDto {
+  models: VehicleModelLookupItemDto[]
+  statuses: string[]
+}
+
+export const fleetVehicleApi = {
+  getLookups: (token: string) =>
+    api<VehicleLookupsDto>(token, '/api/Vehicles/lookups'),
+  getAll: (token: string) =>
+    api<VehicleDto[]>(token, '/api/Vehicles'),
+  create: (token: string, body: VehicleRequest) =>
+    api<VehicleDto>(token, '/api/Vehicles', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  update: (token: string, id: string, body: VehicleRequest) =>
+    api<VehicleDto>(token, `/api/Vehicles/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  delete: (token: string, id: string) =>
+    api<{ message: string }>(token, `/api/Vehicles/${id}`, { method: 'DELETE' }),
+  uploadImages: async (token: string, vehicleId: string, files: File[]) => {
+    const form = new FormData()
+    for (const file of files) form.append('files', file)
+    const res = await fetch(`${API_BASE_URL}/api/Vehicles/${vehicleId}/images`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    })
+    if (!res.ok) throw new Error(await readError(res, 'Upload images failed'))
+    return res.json() as Promise<VehicleImageDto[]>
+  },
+  deleteImage: (token: string, vehicleId: string, imageId: string) =>
+    api<{ message: string }>(token, `/api/Vehicles/${vehicleId}/images/${imageId}`, {
+      method: 'DELETE',
+    }),
+}

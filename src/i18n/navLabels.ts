@@ -8,6 +8,7 @@ export function navLabelKey(path: string): string {
   if (path === '/admin/permissions') return 'nav.permissions'
   if (path === '/catalog/vehicle-categories') return 'nav.vehicleCategories'
   if (path === '/catalog/vehicle-models') return 'nav.vehicleModels'
+  if (path === '/catalog/vehicles') return 'nav.vehicles'
   if (path === '/test/page-a') return 'nav.pageA'
   if (path === '/test/page-b') return 'nav.pageB'
   return ''

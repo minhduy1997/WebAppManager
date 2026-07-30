@@ -13,6 +13,7 @@ import { RolesAdminPage } from './pages/admin/RolesAdminPage'
 import { PermissionsAdminPage } from './pages/admin/PermissionsAdminPage'
 import { VehicleCategories } from './pages/admin/VehicleCategories'
 import { VehicleModels } from './pages/admin/VehicleModels'
+import { Vehicles } from './pages/admin/Vehicles'
 import { TestPageA, TestPageB } from './pages/TestPages'
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
                   <Route path="/admin/permissions" element={<PermissionsAdminPage />} />
                   <Route path="/catalog/vehicle-categories" element={<VehicleCategories />} />
                   <Route path="/catalog/vehicle-models" element={<VehicleModels />} />
+                  <Route path="/catalog/vehicles" element={<Vehicles />} />
                 </Route>
               </Route>
             </Route>
