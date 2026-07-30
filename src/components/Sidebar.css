@@ -9,6 +9,7 @@
   transition: width 0.2s ease;
   position: relative;
   z-index: 30;
+  overflow: visible;
 }
 
 .sidebar.collapsed {
@@ -27,6 +28,7 @@
 .brand-mark {
   width: 34px;
   height: 34px;
+  border: none;
   border-radius: 8px;
   background: #16a34a;
   color: #fff;
@@ -34,6 +36,13 @@
   place-items: center;
   font-weight: 800;
   flex-shrink: 0;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.brand-mark:hover {
+  filter: brightness(1.08);
 }
 
 .brand-text {
@@ -41,6 +50,13 @@
   flex-direction: column;
   line-height: 1.15;
   min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
 }
 
 .brand-text strong {
@@ -57,7 +73,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  overflow: auto;
+  overflow: visible;
 }
 
 .nav-item {
@@ -92,6 +108,20 @@
   font-weight: 600;
 }
 
+.nav-item.group-header {
+  cursor: pointer;
+  font-weight: 500;
+  position: relative;
+  z-index: 1;
+}
+
+.nav-item.group-header:hover,
+.nav-group:hover > .nav-item.group-header,
+.nav-group:focus-within > .nav-item.group-header {
+  background: var(--sidebar-active);
+  color: var(--sidebar-active-text);
+}
+
 .nav-icon {
   width: 22px;
   height: 22px;
@@ -107,82 +137,80 @@
   text-overflow: ellipsis;
 }
 
-.group-chevron {
-  font-size: 11px;
-  opacity: 0.8;
-  transition: transform 0.15s ease;
+.nav-chevron {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  opacity: 0.75;
 }
 
-.group-chevron.open {
-  transform: rotate(180deg);
-}
-
-.nav-children {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 2px 0 6px 34px;
-}
-
-.nav-child {
-  display: block;
-  padding: 8px 10px;
-  border-radius: 6px;
-  color: var(--sidebar-child);
-  text-decoration: none;
-  font-size: 13px;
-}
-
-.nav-child:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-
-.nav-child.active {
-  color: var(--sidebar-active);
-  font-weight: 600;
-}
-
-.nav-group-mini {
+.nav-group {
   position: relative;
 }
 
 .nav-flyout {
   position: absolute;
-  left: calc(100% + 8px);
   top: 0;
-  min-width: 180px;
-  background: var(--sidebar-bg);
-  border-radius: 10px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  left: calc(100% + 4px);
+  min-width: 220px;
+  max-width: 320px;
   padding: 8px;
+  border-radius: 0 10px 10px 10px;
+  background: var(--sidebar-bg);
+  box-shadow: 4px 6px 24px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease,
+    visibility 0.12s ease;
   z-index: 40;
 }
 
-.nav-flyout-title {
-  padding: 6px 10px 8px;
-  font-size: 12px;
-  color: var(--sidebar-muted);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 4px;
+/* Invisible bridge so mouse can move from header to flyout */
+.nav-flyout::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: 8px;
+  height: 100%;
 }
 
-.flyout-link {
+.nav-group:hover > .nav-flyout,
+.nav-group:focus-within > .nav-flyout {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.nav-flyout-item {
   display: block;
-  padding: 9px 10px;
+  padding: 10px 12px;
   border-radius: 6px;
-  color: var(--sidebar-text);
+  color: var(--sidebar-child);
   text-decoration: none;
   font-size: 13px;
   white-space: nowrap;
 }
 
-.flyout-link:hover {
+.nav-flyout-item:hover {
   background: rgba(255, 255, 255, 0.08);
+  color: #fff;
 }
 
-.flyout-link.active {
-  background: var(--sidebar-active);
-  color: var(--sidebar-active-text);
+.nav-flyout-item.active {
+  color: var(--sidebar-active);
   font-weight: 600;
+}
+
+.sidebar.collapsed .nav-flyout {
+  left: calc(100% + 6px);
+  border-radius: 10px;
 }

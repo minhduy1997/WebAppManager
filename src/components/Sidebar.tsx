@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { PageDto } from '../api/admin'
@@ -8,6 +8,7 @@ import './Sidebar.css'
 interface SidebarProps {
   pages: PageDto[]
   collapsed: boolean
+  onToggle: () => void
 }
 
 type MenuItem =
@@ -21,6 +22,8 @@ function iconForPath(path: string): string {
   if (path.startsWith('/admin/pages')) return 'pages'
   if (path.startsWith('/admin/roles')) return 'roles'
   if (path.startsWith('/admin/permissions')) return 'lock'
+  if (path === '/test/page-a') return 'test'
+  if (path === '/test/page-b') return 'flask'
   if (path.startsWith('/test')) return 'test'
   return 'dot'
 }
@@ -119,6 +122,20 @@ function MenuIcon({ name }: { name: string }) {
           <path d="M10 3v6l-4.5 9.5A2 2 0 0 0 7.3 21h9.4a2 2 0 0 0 1.8-2.5L14 9V3" />
         </svg>
       )
+    case 'flask':
+      return (
+        <svg {...common}>
+          <path d="M9 3h6" />
+          <path d="M10 3v5.5L5.8 18.2A2 2 0 0 0 7.6 21h8.8a2 2 0 0 0 1.8-2.8L13.8 8.5V3" />
+          <path d="M8.5 14h7" />
+        </svg>
+      )
+    case 'chevron':
+      return (
+        <svg {...common} width={16} height={16}>
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      )
     default:
       return (
         <svg {...common}>
@@ -128,156 +145,110 @@ function MenuIcon({ name }: { name: string }) {
   }
 }
 
-export function Sidebar({ pages, collapsed }: SidebarProps) {
+export function Sidebar({ pages, collapsed, onToggle }: SidebarProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const menu = useMemo(
     () => buildMenu(pages, t('nav.admin'), t('nav.testPages')),
     [pages, t],
   )
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
-  const [flyoutKey, setFlyoutKey] = useState<string | null>(null)
-  const flyoutRef = useRef<HTMLDivElement>(null)
 
   function pageLabel(page: PageDto) {
     const key = navLabelKey(page.path)
     return key ? t(key) : page.name
   }
 
-  useEffect(() => {
-    // Auto-expand group containing current route when sidebar is expanded
-    const next: Record<string, boolean> = {}
-    for (const item of menu) {
-      if (item.type === 'group') {
-        const active = item.children.some(
-          (c) => location.pathname === c.path || location.pathname.startsWith(c.path + '/'),
-        )
-        if (active) next[item.key] = true
-      }
-    }
-    setOpenGroups((prev) => ({ ...prev, ...next }))
-  }, [location.pathname, menu])
-
-  useEffect(() => {
-    if (!collapsed) setFlyoutKey(null)
-  }, [collapsed])
-
-  useEffect(() => {
-    function onDocClick(e: MouseEvent) {
-      if (flyoutRef.current && !flyoutRef.current.contains(e.target as Node)) {
-        setFlyoutKey(null)
-      }
-    }
-    document.addEventListener('mousedown', onDocClick)
-    return () => document.removeEventListener('mousedown', onDocClick)
-  }, [])
-
-  function toggleGroup(key: string) {
-    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }))
-  }
-
   function isChildActive(children: PageDto[]) {
     return children.some(
-      (c) => location.pathname === c.path || (c.path !== '/' && location.pathname.startsWith(c.path)),
+      (child) =>
+        location.pathname === child.path || location.pathname.startsWith(`${child.path}/`),
+    )
+  }
+
+  function renderLink(page: PageDto, icon: string) {
+    const label = pageLabel(page)
+    return (
+      <NavLink
+        key={page.id}
+        to={page.path}
+        end={page.path === '/'}
+        title={label}
+        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+      >
+        <span className="nav-icon">
+          <MenuIcon name={icon} />
+        </span>
+        {!collapsed && <span className="nav-label">{label}</span>}
+      </NavLink>
+    )
+  }
+
+  function renderGroup(item: Extract<MenuItem, { type: 'group' }>) {
+    const groupActive = isChildActive(item.children)
+
+    return (
+      <div key={item.key} className={`nav-group ${groupActive ? 'has-active' : ''}`}>
+        <div
+          className={`nav-item group-header ${groupActive ? 'active' : ''}`}
+          title={item.label}
+          tabIndex={0}
+          role="button"
+          aria-haspopup="menu"
+        >
+          <span className="nav-icon">
+            <MenuIcon name={item.icon} />
+          </span>
+          {!collapsed && (
+            <>
+              <span className="nav-label">{item.label}</span>
+              <span className="nav-chevron" aria-hidden="true">
+                <MenuIcon name="chevron" />
+              </span>
+            </>
+          )}
+        </div>
+
+        <div className="nav-flyout" role="menu">
+          {item.children.map((child) => (
+            <NavLink
+              key={child.id}
+              to={child.path}
+              title={pageLabel(child)}
+              role="menuitem"
+              className={({ isActive }) => `nav-flyout-item ${isActive ? 'active' : ''}`}
+            >
+              {pageLabel(child)}
+            </NavLink>
+          ))}
+        </div>
+      </div>
     )
   }
 
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : 'expanded'}`}>
       <div className="sidebar-brand">
-        <div className="brand-mark">W</div>
+        <button
+          type="button"
+          className="brand-mark"
+          onClick={onToggle}
+          title={collapsed ? t('header.expandMenu') : t('header.collapseMenu')}
+          aria-label={t('header.toggleSidebar')}
+        >
+          W
+        </button>
         {!collapsed && (
-          <div className="brand-text">
+          <button type="button" className="brand-text" onClick={onToggle}>
             <strong>WebApp</strong>
             <span>Manager</span>
-          </div>
+          </button>
         )}
       </div>
 
-      <nav className="sidebar-nav" ref={flyoutRef}>
-        {menu.map((item) => {
-          if (item.type === 'link') {
-            return (
-              <NavLink
-                key={item.page.id}
-                to={item.page.path}
-                end={item.page.path === '/'}
-                title={pageLabel(item.page)}
-                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-              >
-                <span className="nav-icon">
-                  <MenuIcon name={item.icon} />
-                </span>
-                {!collapsed && <span className="nav-label">{pageLabel(item.page)}</span>}
-              </NavLink>
-            )
-          }
-
-          const groupActive = isChildActive(item.children)
-          const expanded = !!openGroups[item.key]
-          const flyoutOpen = flyoutKey === item.key
-
-          if (collapsed) {
-            return (
-              <div key={item.key} className="nav-group-mini">
-                <button
-                  type="button"
-                  title={item.label}
-                  className={`nav-item group-trigger ${groupActive || flyoutOpen ? 'active' : ''}`}
-                  onClick={() => setFlyoutKey(flyoutOpen ? null : item.key)}
-                >
-                  <span className="nav-icon">
-                    <MenuIcon name={item.icon} />
-                  </span>
-                </button>
-                {flyoutOpen && (
-                  <div className="nav-flyout">
-                    <div className="nav-flyout-title">{item.label}</div>
-                    {item.children.map((child) => (
-                      <NavLink
-                        key={child.id}
-                        to={child.path}
-                        className={({ isActive }) => `flyout-link ${isActive ? 'active' : ''}`}
-                        onClick={() => setFlyoutKey(null)}
-                      >
-                        {pageLabel(child)}
-                      </NavLink>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )
-          }
-
-          return (
-            <div key={item.key} className="nav-group">
-              <button
-                type="button"
-                className={`nav-item group-trigger ${groupActive ? 'active' : ''}`}
-                onClick={() => toggleGroup(item.key)}
-              >
-                <span className="nav-icon">
-                  <MenuIcon name={item.icon} />
-                </span>
-                <span className="nav-label">{item.label}</span>
-                <span className={`group-chevron ${expanded ? 'open' : ''}`}>▾</span>
-              </button>
-              {expanded && (
-                <div className="nav-children">
-                  {item.children.map((child) => (
-                    <NavLink
-                      key={child.id}
-                      to={child.path}
-                      className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}
-                    >
-                      {pageLabel(child)}
-                    </NavLink>
-                  ))}
-                </div>
-              )}
-            </div>
-          )
-        })}
+      <nav className="sidebar-nav">
+        {menu.map((item) =>
+          item.type === 'link' ? renderLink(item.page, item.icon) : renderGroup(item),
+        )}
       </nav>
     </aside>
   )

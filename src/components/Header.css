@@ -20,22 +20,6 @@
   gap: 10px;
 }
 
-.sidebar-toggle {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  color: var(--text-secondary);
-}
-
-.sidebar-toggle:hover {
-  background: var(--surface-hover);
-}
-
 .header-brand {
   font-size: 15px;
   font-weight: 700;

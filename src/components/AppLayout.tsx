@@ -34,9 +34,9 @@ export function AppLayout() {
 
   return (
     <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
-      <Sidebar pages={pages} collapsed={collapsed} />
+      <Sidebar pages={pages} collapsed={collapsed} onToggle={toggleSidebar} />
       <div className="app-shell-main">
-        <Header sidebarCollapsed={collapsed} onToggleSidebar={toggleSidebar} />
+        <Header />
         <div className="app-shell-content">
           <Outlet />
         </div>
