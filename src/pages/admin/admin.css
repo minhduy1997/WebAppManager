@@ -516,6 +516,117 @@
   outline: 2px dashed color-mix(in srgb, var(--border-slate) 80%, #3b82f6);
 }
 
+.customer-profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.customer-profile-grid .full-span {
+  grid-column: 1 / -1;
+}
+
+.customer-profile-grid .muted {
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.customer-doc-block {
+  border: 1px solid var(--border-slate);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--surface);
+}
+
+.customer-doc-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.doc-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.doc-preview-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--border-slate);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  cursor: zoom-in;
+  aspect-ratio: 16 / 10;
+}
+
+.doc-preview-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.doc-preview-empty {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  border: 1px dashed var(--border-slate);
+  border-radius: 10px;
+  color: var(--text-muted, #64748b);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--surface) 80%, #94a3b8);
+}
+
+.customer-doc-review {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.customer-doc-review textarea {
+  width: 100%;
+  min-height: 64px;
+  resize: vertical;
+  border: 1px solid var(--border-slate);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  background: var(--bg, var(--surface));
+  color: inherit;
+}
+
+.image-lightbox {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 300;
+}
+
+.image-lightbox img {
+  max-width: min(96vw, 960px);
+  max-height: 90vh;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  object-fit: contain;
+  background: #111;
+}
+
+@media (max-width: 720px) {
+  .customer-profile-grid,
+  .doc-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .image-badge {
   position: absolute;
   left: 6px;

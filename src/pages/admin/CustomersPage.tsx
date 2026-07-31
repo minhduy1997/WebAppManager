@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
-import { customerManagerApi, type CustomerProfileDto } from '../../api/admin'
+import { resolveFileUrl } from '../../api/auth'
+import {
+  customerManagerApi,
+  type CustomerDocumentDto,
+  type CustomerProfileDto,
+} from '../../api/admin'
 import './admin.css'
+
+function formatDate(value?: string | null) {
+  if (!value) return '—'
+  return value.slice(0, 10)
+}
 
 export function CustomersPage() {
   const { t } = useTranslation()
@@ -14,6 +24,9 @@ export function CustomersPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [detail, setDetail] = useState<CustomerProfileDto | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({})
+  const [reviewingId, setReviewingId] = useState<string | null>(null)
 
   const token = user!.token
 
@@ -37,6 +50,22 @@ export function CustomersPage() {
     void load()
   }, [load])
 
+  async function openDetail(item: CustomerProfileDto) {
+    try {
+      setDetail(await customerManagerApi.getCustomer(token, item.id))
+      setRejectReasons({})
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('common.loadFailed'))
+    }
+  }
+
+  async function refreshDetail(customerId: string) {
+    const next = await customerManagerApi.getCustomer(token, customerId)
+    setDetail(next)
+    await load()
+  }
+
   async function toggleBlacklist(item: CustomerProfileDto) {
     const next = !item.isBlacklisted
     const reason = next
@@ -58,10 +87,50 @@ export function CustomersPage() {
     }
   }
 
+  async function reviewDoc(doc: CustomerDocumentDto, status: 'VERIFIED' | 'REJECTED') {
+    if (!detail) return
+    if (status === 'REJECTED' && !(rejectReasons[doc.id] ?? '').trim()) {
+      setError(t('customerDocuments.rejectReasonRequired'))
+      return
+    }
+    setReviewingId(doc.id)
+    setError('')
+    try {
+      await customerManagerApi.reviewDocument(token, doc.id, {
+        status,
+        rejectionReason: status === 'REJECTED' ? rejectReasons[doc.id].trim() : undefined,
+      })
+      setSuccess(status === 'VERIFIED' ? t('customers.docApproved') : t('customers.docRejected'))
+      await refreshDetail(detail.id)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('common.saveFailed'))
+    } finally {
+      setReviewingId(null)
+    }
+  }
+
   function statusLabel(status: string) {
     const key = `customers.verification.${status}`
     const translated = t(key)
     return translated === key ? status : translated
+  }
+
+  function docTypeLabel(type: string) {
+    const key = `customerDocuments.types.${type}`
+    const translated = t(key)
+    return translated === key ? type : translated
+  }
+
+  function genderLabel(gender?: string | null) {
+    if (!gender) return t('common.emDash')
+    const key = `customers.gender.${gender}`
+    const translated = t(key)
+    return translated === key ? gender : translated
+  }
+
+  function openPreview(url?: string | null) {
+    const resolved = resolveFileUrl(url)
+    if (resolved) setPreviewUrl(resolved)
   }
 
   return (
@@ -144,7 +213,7 @@ export function CustomersPage() {
                         <button
                           type="button"
                           className="admin-btn"
-                          onClick={() => void customerManagerApi.getCustomer(token, item.id).then(setDetail)}
+                          onClick={() => void openDetail(item)}
                         >
                           {t('customers.view')}
                         </button>
@@ -173,32 +242,152 @@ export function CustomersPage() {
             <h3>
               {detail.fullName} <code>{detail.customerCode}</code>
             </h3>
-            <p className="muted">
-              {detail.email} · {detail.phoneNumber} · {statusLabel(detail.verificationStatus)}
-            </p>
-            {detail.addressLine && (
-              <p>
-                {detail.addressLine}
-                {detail.ward ? `, ${detail.ward}` : ''}
-                {detail.province ? `, ${detail.province}` : ''}
-              </p>
-            )}
-            <div className="vehicle-image-grid" style={{ marginTop: 12 }}>
-              {(detail.documents ?? []).map((doc) => (
-                <div key={doc.id} className="vehicle-image-card" style={{ aspectRatio: 'auto', padding: 8 }}>
-                  <strong style={{ fontSize: 12 }}>{doc.documentType}</strong>
-                  <div className="muted" style={{ fontSize: 11 }}>
-                    {doc.documentNumber || t('common.emDash')} · {statusLabel(doc.verificationStatus)}
-                  </div>
+
+            <div className="customer-profile-grid">
+              <div>
+                <div className="muted">{t('common.email')}</div>
+                <div>{detail.email}</div>
+              </div>
+              <div>
+                <div className="muted">{t('customers.phone')}</div>
+                <div>{detail.phoneNumber}</div>
+              </div>
+              <div>
+                <div className="muted">{t('customers.dateOfBirth')}</div>
+                <div>{formatDate(detail.dateOfBirth)}</div>
+              </div>
+              <div>
+                <div className="muted">{t('customers.genderLabel')}</div>
+                <div>{genderLabel(detail.gender)}</div>
+              </div>
+              <div>
+                <div className="muted">{t('common.status')}</div>
+                <div>{statusLabel(detail.verificationStatus)}</div>
+              </div>
+              <div className="full-span">
+                <div className="muted">{t('customers.address')}</div>
+                <div>
+                  {[detail.addressLine, detail.ward, detail.province]
+                    .filter(Boolean)
+                    .join(', ') || t('common.emDash')}
                 </div>
-              ))}
+              </div>
+              {detail.note && (
+                <div className="full-span">
+                  <div className="muted">{t('customers.note')}</div>
+                  <div>{detail.note}</div>
+                </div>
+              )}
             </div>
+
+            <h4 style={{ margin: '16px 0 8px' }}>{t('customers.documents')}</h4>
+            {(detail.documents ?? []).length === 0 ? (
+              <p className="muted">{t('customers.noDocuments')}</p>
+            ) : (
+              (detail.documents as CustomerDocumentDto[]).map((doc) => (
+                <div key={doc.id} className="customer-doc-block">
+                  <div className="customer-doc-block__head">
+                    <strong>{docTypeLabel(doc.documentType)}</strong>
+                    <span className="badge">{statusLabel(doc.verificationStatus)}</span>
+                  </div>
+                  <p className="muted" style={{ margin: '4px 0 10px' }}>
+                    {t('customerDocuments.documentNumber')}:{' '}
+                    {doc.documentNumber || t('common.emDash')}
+                    {doc.issuedDate
+                      ? ` · ${t('customers.issuedDate')}: ${formatDate(doc.issuedDate)}`
+                      : ''}
+                    {doc.expiredAt
+                      ? ` · ${t('customers.expiredAt')}: ${formatDate(doc.expiredAt)}`
+                      : ''}
+                  </p>
+                  {doc.rejectionReason && (
+                    <p className="admin-msg error" style={{ marginBottom: 8 }}>
+                      {doc.rejectionReason}
+                    </p>
+                  )}
+                  <div className="doc-preview-grid">
+                    {doc.frontImageUrl ? (
+                      <button
+                        type="button"
+                        className="doc-preview-card"
+                        onClick={() => openPreview(doc.frontImageUrl)}
+                      >
+                        <img
+                          src={resolveFileUrl(doc.frontImageUrl) ?? ''}
+                          alt={t('customerDocuments.front')}
+                        />
+                        <span className="image-badge">{t('customerDocuments.front')}</span>
+                      </button>
+                    ) : (
+                      <div className="doc-preview-empty">{t('customers.noFrontImage')}</div>
+                    )}
+                    {doc.backImageUrl ? (
+                      <button
+                        type="button"
+                        className="doc-preview-card"
+                        onClick={() => openPreview(doc.backImageUrl)}
+                      >
+                        <img
+                          src={resolveFileUrl(doc.backImageUrl) ?? ''}
+                          alt={t('customerDocuments.back')}
+                        />
+                        <span className="image-badge">{t('customerDocuments.back')}</span>
+                      </button>
+                    ) : (
+                      <div className="doc-preview-empty">{t('customers.noBackImage')}</div>
+                    )}
+                  </div>
+
+                  {doc.verificationStatus === 'PENDING' && (
+                    <div className="customer-doc-review">
+                      <textarea
+                        value={rejectReasons[doc.id] ?? ''}
+                        onChange={(e) =>
+                          setRejectReasons((prev) => ({ ...prev, [doc.id]: e.target.value }))
+                        }
+                        placeholder={t('customers.rejectReasonPlaceholder')}
+                        rows={2}
+                      />
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="admin-btn primary"
+                          disabled={reviewingId === doc.id}
+                          onClick={() => void reviewDoc(doc, 'VERIFIED')}
+                        >
+                          {t('customers.approveDoc')}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-btn danger"
+                          disabled={reviewingId === doc.id}
+                          onClick={() => void reviewDoc(doc, 'REJECTED')}
+                        >
+                          {t('customers.rejectDoc')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+
             <div className="modal-actions">
               <button type="button" className="admin-btn" onClick={() => setDetail(null)}>
                 {t('common.cancel')}
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {previewUrl && (
+        <div
+          className="admin-modal-backdrop image-lightbox"
+          onClick={() => setPreviewUrl(null)}
+          role="presentation"
+        >
+          <img src={previewUrl} alt="" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>

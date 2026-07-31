@@ -2,8 +2,17 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 import { resolveFileUrl } from '../../api/auth'
-import { customerManagerApi, type CustomerDocumentDto } from '../../api/admin'
+import {
+  customerManagerApi,
+  type CustomerDocumentDto,
+  type CustomerProfileDto,
+} from '../../api/admin'
 import './admin.css'
+
+function formatDate(value?: string | null) {
+  if (!value) return '—'
+  return value.slice(0, 10)
+}
 
 export function CustomerDocumentsPage() {
   const { t } = useTranslation()
@@ -13,8 +22,10 @@ export function CustomerDocumentsPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [selected, setSelected] = useState<CustomerDocumentDto | null>(null)
+  const [customer, setCustomer] = useState<CustomerProfileDto | null>(null)
   const [rejectReason, setRejectReason] = useState('')
   const [saving, setSaving] = useState(false)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
   const token = user!.token
 
@@ -33,6 +44,18 @@ export function CustomerDocumentsPage() {
   useEffect(() => {
     void load()
   }, [load])
+
+  async function openReview(item: CustomerDocumentDto) {
+    setSelected(item)
+    setRejectReason('')
+    setError('')
+    setCustomer(null)
+    try {
+      setCustomer(await customerManagerApi.getCustomer(token, item.customerId))
+    } catch {
+      /* profile optional for review */
+    }
+  }
 
   async function review(status: 'VERIFIED' | 'REJECTED') {
     if (!selected) return
@@ -53,6 +76,7 @@ export function CustomerDocumentsPage() {
           : t('customerDocuments.rejected'),
       )
       setSelected(null)
+      setCustomer(null)
       setRejectReason('')
       await load()
     } catch (e) {
@@ -66,6 +90,19 @@ export function CustomerDocumentsPage() {
     const key = `customerDocuments.types.${type}`
     const translated = t(key)
     return translated === key ? type : translated
+  }
+
+  function genderLabel(gender?: string | null) {
+    if (!gender) return t('common.emDash')
+    const key = `customers.gender.${gender}`
+    const translated = t(key)
+    return translated === key ? gender : translated
+  }
+
+  function statusLabel(status: string) {
+    const key = `customers.verification.${status}`
+    const translated = t(key)
+    return translated === key ? status : translated
   }
 
   return (
@@ -118,11 +155,7 @@ export function CustomerDocumentsPage() {
                       <button
                         type="button"
                         className="admin-btn primary"
-                        onClick={() => {
-                          setSelected(item)
-                          setRejectReason('')
-                          setError('')
-                        }}
+                        onClick={() => void openReview(item)}
                       >
                         {t('customerDocuments.review')}
                       </button>
@@ -141,40 +174,88 @@ export function CustomerDocumentsPage() {
             <h3>
               {t('customerDocuments.reviewTitle')} — {selected.customerName}
             </h3>
+
+            {customer && (
+              <div className="customer-profile-grid" style={{ marginBottom: 14 }}>
+                <div>
+                  <div className="muted">{t('customers.code')}</div>
+                  <div>
+                    <code>{customer.customerCode}</code>
+                  </div>
+                </div>
+                <div>
+                  <div className="muted">{t('customers.phone')}</div>
+                  <div>{customer.phoneNumber}</div>
+                </div>
+                <div>
+                  <div className="muted">{t('common.email')}</div>
+                  <div>{customer.email}</div>
+                </div>
+                <div>
+                  <div className="muted">{t('customers.dateOfBirth')}</div>
+                  <div>{formatDate(customer.dateOfBirth)}</div>
+                </div>
+                <div>
+                  <div className="muted">{t('customers.genderLabel')}</div>
+                  <div>{genderLabel(customer.gender)}</div>
+                </div>
+                <div>
+                  <div className="muted">{t('common.status')}</div>
+                  <div>{statusLabel(customer.verificationStatus)}</div>
+                </div>
+                <div className="full-span">
+                  <div className="muted">{t('customers.address')}</div>
+                  <div>
+                    {[customer.addressLine, customer.ward, customer.province]
+                      .filter(Boolean)
+                      .join(', ') || t('common.emDash')}
+                  </div>
+                </div>
+              </div>
+            )}
+
             <p className="muted">
-              {docTypeLabel(selected.documentType)} · {selected.documentNumber || t('common.emDash')}
-              {selected.expiredAt ? ` · exp ${selected.expiredAt}` : ''}
+              {docTypeLabel(selected.documentType)} ·{' '}
+              {selected.documentNumber || t('common.emDash')}
+              {selected.issuedDate
+                ? ` · ${t('customers.issuedDate')}: ${formatDate(selected.issuedDate)}`
+                : ''}
+              {selected.expiredAt
+                ? ` · ${t('customers.expiredAt')}: ${formatDate(selected.expiredAt)}`
+                : ''}
             </p>
             {error && <div className="admin-msg error">{error}</div>}
 
-            <div className="vehicle-image-grid">
-              {selected.frontImageUrl && (
-                <a
-                  className="vehicle-image-card"
-                  href={resolveFileUrl(selected.frontImageUrl) ?? '#'}
-                  target="_blank"
-                  rel="noreferrer"
+            <div className="doc-preview-grid">
+              {selected.frontImageUrl ? (
+                <button
+                  type="button"
+                  className="doc-preview-card"
+                  onClick={() => setPreviewUrl(resolveFileUrl(selected.frontImageUrl))}
                 >
                   <img
                     src={resolveFileUrl(selected.frontImageUrl) ?? ''}
                     alt={t('customerDocuments.front')}
                   />
                   <span className="image-badge">{t('customerDocuments.front')}</span>
-                </a>
+                </button>
+              ) : (
+                <div className="doc-preview-empty">{t('customers.noFrontImage')}</div>
               )}
-              {selected.backImageUrl && (
-                <a
-                  className="vehicle-image-card"
-                  href={resolveFileUrl(selected.backImageUrl) ?? '#'}
-                  target="_blank"
-                  rel="noreferrer"
+              {selected.backImageUrl ? (
+                <button
+                  type="button"
+                  className="doc-preview-card"
+                  onClick={() => setPreviewUrl(resolveFileUrl(selected.backImageUrl))}
                 >
                   <img
                     src={resolveFileUrl(selected.backImageUrl) ?? ''}
                     alt={t('customerDocuments.back')}
                   />
                   <span className="image-badge">{t('customerDocuments.back')}</span>
-                </a>
+                </button>
+              ) : (
+                <div className="doc-preview-empty">{t('customers.noBackImage')}</div>
               )}
             </div>
 
@@ -204,11 +285,28 @@ export function CustomerDocumentsPage() {
               >
                 {t('customerDocuments.reject')}
               </button>
-              <button type="button" className="admin-btn" onClick={() => setSelected(null)}>
+              <button
+                type="button"
+                className="admin-btn"
+                onClick={() => {
+                  setSelected(null)
+                  setCustomer(null)
+                }}
+              >
                 {t('common.cancel')}
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {previewUrl && (
+        <div
+          className="admin-modal-backdrop image-lightbox"
+          onClick={() => setPreviewUrl(null)}
+          role="presentation"
+        >
+          <img src={previewUrl} alt="" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>
