@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
+import { useOpsNotifications } from '../../context/OpsNotificationsContext'
 import { resolveFileUrl } from '../../api/auth'
 import {
   customerManagerApi,
@@ -17,6 +18,7 @@ function formatDate(value?: string | null) {
 export function CustomerDocumentsPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const { refresh: refreshNotifications } = useOpsNotifications()
   const [items, setItems] = useState<CustomerDocumentDto[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -79,6 +81,7 @@ export function CustomerDocumentsPage() {
       setCustomer(null)
       setRejectReason('')
       await load()
+      await refreshNotifications()
     } catch (e) {
       setError(e instanceof Error ? e.message : t('common.saveFailed'))
     } finally {

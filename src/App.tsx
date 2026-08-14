@@ -14,9 +14,12 @@ import { PermissionsAdminPage } from './pages/admin/PermissionsAdminPage'
 import { VehicleCategories } from './pages/admin/VehicleCategories'
 import { VehicleModels } from './pages/admin/VehicleModels'
 import { Vehicles } from './pages/admin/Vehicles'
+import { LocationsPage } from './pages/admin/LocationsPage'
+import { HomeBannersPage } from './pages/admin/HomeBannersPage'
 import { CustomersPage } from './pages/admin/CustomersPage'
 import { CustomerDocumentsPage } from './pages/admin/CustomerDocumentsPage'
-import { TestPageA, TestPageB } from './pages/TestPages'
+import { BookingsPage } from './pages/admin/BookingsPage'
+import { RentalContractPrintPage } from './pages/admin/RentalContractPrintPage'
 
 export default function App() {
   return (
@@ -30,8 +33,6 @@ export default function App() {
               <Route element={<AppLayout />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/test/page-a" element={<TestPageA />} />
-                <Route path="/test/page-b" element={<TestPageB />} />
 
                 <Route element={<AdminRoute />}>
                   <Route path="/admin/users" element={<UsersAdminPage />} />
@@ -41,11 +42,15 @@ export default function App() {
                   <Route path="/catalog/vehicle-categories" element={<VehicleCategories />} />
                   <Route path="/catalog/vehicle-models" element={<VehicleModels />} />
                   <Route path="/catalog/vehicles" element={<Vehicles />} />
+                  <Route path="/catalog/locations" element={<LocationsPage />} />
+                  <Route path="/catalog/home-banners" element={<HomeBannersPage />} />
                 </Route>
 
                 <Route element={<ManagerRoute />}>
                   <Route path="/ops/customers" element={<CustomersPage />} />
                   <Route path="/ops/customer-documents" element={<CustomerDocumentsPage />} />
+                  <Route path="/ops/bookings" element={<BookingsPage />} />
+                  <Route path="/ops/bookings/:id/contract" element={<RentalContractPrintPage />} />
                 </Route>
               </Route>
             </Route>

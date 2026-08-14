@@ -3,12 +3,15 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { PageDto } from '../api/admin'
 import { navLabelKey } from '../i18n/navLabels'
+import { badgeCountForPath, useOpsNotifications } from '../context/OpsNotificationsContext'
 import './Sidebar.css'
+import './OpsNotificationBell.css'
 
 interface SidebarProps {
   pages: PageDto[]
   collapsed: boolean
   onToggle: () => void
+  onNavigate?: () => void
 }
 
 type MenuItem =
@@ -25,13 +28,13 @@ function iconForPath(path: string): string {
   if (path.startsWith('/catalog/vehicle-categories')) return 'list'
   if (path.startsWith('/catalog/vehicle-models')) return 'car'
   if (path.startsWith('/catalog/vehicles')) return 'car'
+  if (path.startsWith('/catalog/locations')) return 'home'
+  if (path.startsWith('/catalog/home-banners')) return 'pages'
   if (path.startsWith('/ops/customers')) return 'users'
   if (path.startsWith('/ops/customer-documents')) return 'pages'
+  if (path.startsWith('/ops/bookings')) return 'car'
   if (path.startsWith('/ops')) return 'users'
   if (path.startsWith('/catalog')) return 'list'
-  if (path === '/test/page-a') return 'test'
-  if (path === '/test/page-b') return 'flask'
-  if (path.startsWith('/test')) return 'test'
   return 'dot'
 }
 
@@ -40,20 +43,18 @@ function buildMenu(
   adminLabel: string,
   catalogLabel: string,
   opsLabel: string,
-  testLabel: string,
 ): MenuItem[] {
   const sorted = [...pages].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
   const admin: PageDto[] = []
   const catalog: PageDto[] = []
   const ops: PageDto[] = []
-  const test: PageDto[] = []
   const items: MenuItem[] = []
 
   for (const page of sorted) {
     if (page.path.startsWith('/admin')) admin.push(page)
     else if (page.path.startsWith('/catalog')) catalog.push(page)
     else if (page.path.startsWith('/ops')) ops.push(page)
-    else if (page.path.startsWith('/test')) test.push(page)
+    else if (page.path.startsWith('/test')) continue
     else items.push({ type: 'link', page, icon: iconForPath(page.path) })
   }
 
@@ -65,9 +66,6 @@ function buildMenu(
   }
   if (ops.length > 0) {
     items.push({ type: 'group', key: 'ops', label: opsLabel, icon: 'users', children: ops })
-  }
-  if (test.length > 0) {
-    items.push({ type: 'group', key: 'test', label: testLabel, icon: 'test', children: test })
   }
 
   return items
@@ -185,9 +183,10 @@ function MenuIcon({ name }: { name: string }) {
   }
 }
 
-export function Sidebar({ pages, collapsed, onToggle }: SidebarProps) {
+export function Sidebar({ pages, collapsed, onToggle, onNavigate }: SidebarProps) {
   const { t } = useTranslation()
   const location = useLocation()
+  const { summary } = useOpsNotifications()
   const menu = useMemo(
     () =>
       buildMenu(
@@ -195,7 +194,6 @@ export function Sidebar({ pages, collapsed, onToggle }: SidebarProps) {
         t('nav.admin'),
         t('nav.catalog'),
         t('nav.ops'),
-        t('nav.testPages'),
       ),
     [pages, t],
   )
@@ -214,6 +212,7 @@ export function Sidebar({ pages, collapsed, onToggle }: SidebarProps) {
 
   function renderLink(page: PageDto, icon: string) {
     const label = pageLabel(page)
+    const count = badgeCountForPath(page.path, summary)
     return (
       <NavLink
         key={page.id}
@@ -221,20 +220,27 @@ export function Sidebar({ pages, collapsed, onToggle }: SidebarProps) {
         end={page.path === '/'}
         title={label}
         className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+        onClick={() => onNavigate?.()}
       >
         <span className="nav-icon">
           <MenuIcon name={icon} />
         </span>
         {!collapsed && <span className="nav-label">{label}</span>}
+        {count > 0 && (
+          <span className="nav-badge" aria-label={`${count} pending`}>
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
       </NavLink>
     )
   }
 
   function renderGroup(item: Extract<MenuItem, { type: 'group' }>) {
     const groupActive = isChildActive(item.children)
+    const groupPending = item.children.some((child) => badgeCountForPath(child.path, summary) > 0)
 
     return (
-      <div key={item.key} className={`nav-group ${groupActive ? 'has-active' : ''}`}>
+      <div key={item.key} className={`nav-group ${groupActive ? 'has-active' : ''}${groupPending ? ' has-pending' : ''}`}>
         <div
           className={`nav-item group-header ${groupActive ? 'active' : ''}`}
           title={item.label}
@@ -256,17 +262,26 @@ export function Sidebar({ pages, collapsed, onToggle }: SidebarProps) {
         </div>
 
         <div className="nav-flyout" role="menu">
-          {item.children.map((child) => (
+          {item.children.map((child) => {
+            const count = badgeCountForPath(child.path, summary)
+            return (
             <NavLink
               key={child.id}
               to={child.path}
               title={pageLabel(child)}
               role="menuitem"
               className={({ isActive }) => `nav-flyout-item ${isActive ? 'active' : ''}`}
+              onClick={() => onNavigate?.()}
             >
-              {pageLabel(child)}
+              <span>{pageLabel(child)}</span>
+              {count > 0 && (
+                <span className="nav-badge" aria-label={`${count} pending`}>
+                  {count > 99 ? '99+' : count}
+                </span>
+              )}
             </NavLink>
-          ))}
+            )
+          })}
         </div>
       </div>
     )

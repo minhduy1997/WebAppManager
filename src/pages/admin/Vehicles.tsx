@@ -305,6 +305,7 @@ export function Vehicles() {
                 <th>{t('vehicles.licensePlate')}</th>
                 <th>{t('vehicles.model')}</th>
                 <th>{t('vehicles.color')}</th>
+                <th>{t('vehicles.location')}</th>
                 <th>{t('vehicles.odometer')}</th>
                 <th>{t('common.status')}</th>
                 <th>{t('common.actions')}</th>
@@ -313,7 +314,7 @@ export function Vehicles() {
             <tbody>
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={8}>{t('vehicles.empty')}</td>
+                  <td colSpan={9}>{t('vehicles.empty')}</td>
                 </tr>
               ) : (
                 items.map((item) => {
@@ -349,6 +350,7 @@ export function Vehicles() {
                         </div>
                       </td>
                       <td>{item.color || t('common.emDash')}</td>
+                      <td>{item.locationName || t('common.emDash')}</td>
                       <td>{item.currentOdometer.toLocaleString()}</td>
                       <td>
                         <span className={`badge ${item.isActive ? 'ok' : 'off'}`}>
@@ -434,6 +436,22 @@ export function Vehicles() {
                     {(lookups?.statuses ?? []).map((s) => (
                       <option key={s} value={s}>
                         {statusLabel(s)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t('vehicles.location')}
+                  <select
+                    value={form.locationId ?? ''}
+                    onChange={(e) =>
+                      setForm({ ...form, locationId: e.target.value || null })
+                    }
+                  >
+                    <option value="">{t('locations.selectLocation')}</option>
+                    {(lookups?.locations ?? []).map((loc) => (
+                      <option key={loc.id} value={loc.id}>
+                        {loc.displayName}
                       </option>
                     ))}
                   </select>

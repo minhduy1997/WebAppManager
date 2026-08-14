@@ -12,8 +12,80 @@
   overflow: visible;
 }
 
+.sidebar-mobile-backdrop {
+  display: none;
+}
+
 .sidebar.collapsed {
   width: 64px;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 200;
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.25);
+  }
+
+  .sidebar.collapsed {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    box-shadow: none;
+    border: none;
+  }
+
+  .sidebar:not(.collapsed) {
+    width: min(280px, 88vw);
+  }
+
+  .sidebar-mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+  }
+
+  /* Submenu inline — hover flyout không dùng được trên cảm ứng */
+  .sidebar:not(.collapsed) .nav-flyout {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    min-width: 0;
+    max-width: none;
+    padding: 0 0 4px 34px;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .sidebar:not(.collapsed) .nav-flyout::before {
+    display: none;
+  }
+
+  .sidebar:not(.collapsed) .nav-chevron {
+    display: none;
+  }
+
+  .sidebar:not(.collapsed) .nav-flyout-item {
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 769px) {
+  .sidebar-mobile-backdrop {
+    display: none;
+  }
 }
 
 .sidebar-brand {
